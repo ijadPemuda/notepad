@@ -21,11 +21,11 @@ const account = new mongoose.Schema({
         new mongoose.Schema({
             ownerId: {
                 type: String,
-                unique: true
             },
 
             title: {
-                type: String
+                type: String,
+                default: "Untitled Text"
             },
 
             file: {

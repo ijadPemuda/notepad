@@ -3,19 +3,18 @@ dotenv.config()
 import bcrypt from 'bcrypt'
 import Jwt from 'jsonwebtoken'
 import { Account } from '../schema/account.js'
-import { STATUS_CODES } from 'node:http'
 
 type signInPayload = {
     username: string,
     email: string,
     password: string,
-    rememberMe: boolean
+    rememberMe: boolean | false
 }
 
 type loginPayload = {
     email: string,
     password: string,
-    rememberMe: boolean
+    rememberMe: boolean | false
 }
 
 
@@ -29,6 +28,7 @@ export const signInService = async (payload: signInPayload) => {
         password: hashedPassword,
         rememberMe: rememberMe
     }
+    
 
     const user = await Account.insertOne(newPayload)
     return {
@@ -60,6 +60,7 @@ export const logInService = async (payload: loginPayload) => {
         token = Jwt.sign(
             {
                 id: user._id,
+                username: user.username,
                 email: user.email
             },
             process.env.JWT_SECRET!,
@@ -71,6 +72,7 @@ export const logInService = async (payload: loginPayload) => {
         token = Jwt.sign(
             {
                 id: user._id,
+                username: user.username,
                 email: user.email
             },
             process.env.JWT_SECRET!,

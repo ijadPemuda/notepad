@@ -35,7 +35,7 @@ function LoginPage() {
                     </div>
 
                     <div className='d-flex flex-column mt-5 gap-3'>
-                        <button className='btn primary-blue text-white' type='submit' form=''>Log in</button>
+                        <button className='btn primary-blue text-white' type='submit' form='form'>Log in</button>
                         <p className='text-center secondary-text mb-0'>or</p>
                         <button className='btn border border-color d-flex gap-3 justify-content-center'><i className="bi bi-google"></i>Continue with Google</button>
                         <p className='secondary-text text-center'>Don't Have Any Account? <a href="/signin" className='main-text'>SIGN IN</a></p>

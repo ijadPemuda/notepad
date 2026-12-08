@@ -1,17 +1,26 @@
+import dotenv from 'dotenv'
+dotenv.config()
 import type { Request, Response } from "express";
+import Jwt from 'jsonwebtoken'
 import { signInService, logInService } from '../services/authentication.js'
 
 type signInPayload = {
     username: string,
     email: string,
     password: string,
-    rememberMe: boolean
+    rememberMe: boolean | false
 }
 
 type loginPayload = {
     email: string,
     password: string,
-    rememberMe: boolean
+    rememberMe: boolean | false
+}
+
+type decodedType = {
+    id: string,
+    email: string,
+    username: string
 }
 
 export const signInController = async (req: Request<{}, {}, signInPayload>, res: Response) => {
@@ -20,12 +29,17 @@ export const signInController = async (req: Request<{}, {}, signInPayload>, res:
     try {
         const response = await signInService(payload)
 
-        if(response.ok) {
-            return res.status(200).json({
-                message: 'Berhasil Daftar'
+        if (!response.ok) {
+            return res.status(400).json({
+                message: response.message
             })
         }
-    }catch(err) {
+
+        return res.status(200).json({
+            message: 'Berhasil Daftar'
+        })
+    } catch (err: any) {
+        console.log(err.message)
         return res.status(500).json({
             message: 'Kesalahan Internal Server'
         })
@@ -36,16 +50,20 @@ export const logInController = async (req: Request<{}, {}, loginPayload>, res: R
     const payload = req.body
 
     try {
-        const response = await logInService(payload)
+        const token = await logInService(payload)
 
-        if(response.ok) {
-            return res.status(200).json({
-                message: 'Berhasil Login'
-            })
-        }
-    }catch(err) {
+        const decoded = Jwt.verify(token, process.env.JWT_SECRET!) as decodedType
+
+        return res.status(200).json({
+            message: 'Berhasil Login',
+            token,
+            userId: decoded.id,
+            username: decoded.username,
+            email: decoded.email
+        })
+    } catch (err: any) {
         return res.status(500).json({
-            message: 'Kesalahan Internal Server'
+            message: err.message
         })
     }
 }

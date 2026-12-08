@@ -19,7 +19,7 @@ import { signInRoute, logInRoute } from './routes/authentication.js'
 
 
 app.use('/api', authenticationLimiter, signInRoute)
-app.use('/login', authenticationLimiter, logInRoute)
+app.use('/api', authenticationLimiter, logInRoute)
 
 
 app.use((req, res) => {
